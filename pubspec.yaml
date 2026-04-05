@@ -1,0 +1,68 @@
+name: mobile
+description: "TukuySOS — Sistema de respuesta integral ante emergencias (Ambulancias, Policía, Bomberos, Serenazgo)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.3 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Estado y navegación
+  flutter_riverpod: ^2.4.9
+  riverpod_annotation: ^2.3.3
+  go_router: ^12.1.3
+  get_it: ^7.6.6
+
+  # HTTP y WebSocket
+  dio: ^5.4.1
+  socket_io_client: ^2.0.3
+
+  # Mapas y GPS
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.0
+  geolocator: ^10.1.0
+  geocoding: ^2.1.1
+  google_maps_flutter: ^2.5.3
+
+  # Auth y seguridad
+  flutter_secure_storage: ^9.0.0
+  google_sign_in: ^6.1.6
+  flutter_facebook_auth: ^6.0.4
+
+  # Firebase
+  firebase_core: ^2.24.2
+  firebase_messaging: ^14.7.10
+
+  # UI y utilidades
+  cached_network_image: ^3.3.1
+  image_picker: ^1.0.7
+  permission_handler: ^11.3.0
+  connectivity_plus: ^5.0.2
+  intl: ^0.19.0
+  shimmer: ^3.0.0
+  lottie: ^2.7.0
+
+  # Foreground service (socket + GPS en background)
+  flutter_foreground_task: ^8.15.1
+
+  # Iconos adicionales
+  lucide_icons: ^0.257.0
+
+  cupertino_icons: ^1.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  riverpod_generator: ^2.3.9
+  build_runner: ^2.4.8
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/lottie/
