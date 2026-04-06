@@ -208,7 +208,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           if (chatState.errorMessage != null)
             Container(
               width: double.infinity,
-              color: AppColors.emergency.withValues(alpha: 0.1),
+              color: AppColors.emergency.withOpacity(0.1),
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(
@@ -412,7 +412,7 @@ class _InputBar extends StatelessWidget {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: Colors.black.withOpacity(0.06),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -456,7 +456,7 @@ class _InputBar extends StatelessWidget {
             color: AppColors.primary,
             iconSize: 28,
             style: IconButton.styleFrom(
-              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              backgroundColor: AppColors.primary.withOpacity(0.1),
               shape: const CircleBorder(),
             ),
           ),

@@ -11,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
 
+dependency_overrides:
+  geolocator_android: 4.6.1
+
   # Estado y navegación
   flutter_riverpod: ^2.4.9
   riverpod_annotation: ^2.3.3

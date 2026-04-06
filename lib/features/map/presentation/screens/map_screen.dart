@@ -451,7 +451,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   width: 140,
                   height: 140,
                   decoration: BoxDecoration(
-                    color: AppColors.emergency.withValues(alpha: 0.15),
+                    color: AppColors.emergency.withOpacity(0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Center(

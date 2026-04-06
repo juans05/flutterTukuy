@@ -272,7 +272,7 @@ class SubscriptionScreen extends ConsumerWidget {
                         color: AppColors.surfaceWarm,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: AppColors.primary.withValues(alpha: 0.3)),
+                            color: AppColors.primary.withOpacity(0.3)),
                       ),
                       child: const Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,14 +361,14 @@ class _PlanCard extends StatelessWidget {
         boxShadow: isHighlighted
             ? [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.15),
+                  color: AppColors.primary.withOpacity(0.15),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
               ]
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
+                  color: Colors.black.withOpacity(0.04),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -381,7 +381,7 @@ class _PlanCard extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: isHighlighted
-                  ? AppColors.primary.withValues(alpha: 0.05)
+                  ? AppColors.primary.withOpacity(0.05)
                   : Colors.transparent,
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(14)),

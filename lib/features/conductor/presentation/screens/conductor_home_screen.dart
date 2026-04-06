@@ -177,7 +177,7 @@ class _ConductorHomeScreenState extends ConsumerState<ConductorHomeScreen> {
                     padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
                       color: _isAvailable
-                          ? AppColors.available.withValues(alpha: 0.1)
+                          ? AppColors.available.withOpacity(0.1)
                           : Colors.grey[200],
                       shape: BoxShape.circle,
                       border: Border.all(
@@ -295,7 +295,7 @@ class _ConductorHomeScreenState extends ConsumerState<ConductorHomeScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: AppColors.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(Icons.local_hospital, color: AppColors.primary),

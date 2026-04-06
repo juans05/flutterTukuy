@@ -272,7 +272,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
                       ? Container(
                           height: 56,
                           decoration: BoxDecoration(
-                            color: AppColors.emergency.withValues(alpha: 0.7),
+                            color: AppColors.emergency.withOpacity(0.7),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Center(
@@ -331,7 +331,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.1) : Colors.white,
+            color: isSelected ? color.withOpacity(0.1) : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? color : const Color(0xFFEEEEEE),
