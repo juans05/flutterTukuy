@@ -32,7 +32,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _initialized = true;
     _nameController.text = user.name;
     _phoneController.text = user.phone ?? '';
-    // Medical fields are not in UserModel yet — leave blank until API supports it
+    _bloodTypeController.text = user.bloodType ?? '';
+    _allergiesController.text = user.allergies ?? '';
+    _chronicController.text = user.chronicConditions ?? '';
   }
 
   @override

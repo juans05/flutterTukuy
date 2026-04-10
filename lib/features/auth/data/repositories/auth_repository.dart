@@ -50,6 +50,7 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
+    await _remoteDataSource.logout();
     await _storage.delete(key: 'jwt_token');
   }
 }

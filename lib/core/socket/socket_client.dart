@@ -23,16 +23,28 @@ class SocketClient {
       debugPrint('[SocketClient] Aborting connection: Invalid or empty token');
       return;
     }
+    
+    // Diagnóstico de Token
+    final tokenPreview = token.length > 10 ? '${token.substring(0, 10)}...' : token;
+    debugPrint('[SocketClient] Intentando conectar. Longitud Token: ${token.length}, Preview: $tokenPreview');
+
     if (_socket != null && _socket!.connected) return;
 
     _socket = io.io(
       '${AppConfig.wsUrl}/tracking',
       io.OptionBuilder()
-          .setTransports(['websocket'])
+          .setTransports(['websocket', 'polling'])
+          .setQuery(
+              {'token': token}) // Enviamos el token en la consulta inicial
+          .setAuth({'token': token}) // Estándar moderno de Socket.io
+          .enableForceNew() // Evita reusar sesiones fallidas
           .disableAutoConnect()
           .enableReconnection()
-          .setReconnectionAttempts(0) // We handle reconnection manually
-          .setAuth({'token': token})
+          .setReconnectionAttempts(30)
+          .setReconnectionDelay(3000)
+          .setReconnectionDelayMax(30000) // Manejamos la reconexión manualmente
+          .setTimeout(15000)
+          //.setAuth({'token': token})
           .build(),
     );
 
@@ -42,13 +54,18 @@ class SocketClient {
       _reconnectTimer?.cancel();
     });
 
-    _socket!.onDisconnect((_) {
-      debugPrint('[SocketClient] Disconnected');
+    _socket!.onDisconnect((reason) {
+      debugPrint('[SocketClient] Disconnected. Reason: $reason');
       _scheduleReconnect(token);
     });
 
     _socket!.onConnectError((error) {
       debugPrint('[SocketClient] Connection error: $error');
+      _scheduleReconnect(token);
+    });
+
+    _socket!.onConnectTimeout((data) {
+      debugPrint('[SocketClient] Connection timeout: $data');
       _scheduleReconnect(token);
     });
 
@@ -67,12 +84,14 @@ class SocketClient {
   }
 
   /// Waits until the socket is connected, or until [timeout] elapses.
-  Future<void> waitForConnection({Duration timeout = const Duration(seconds: 8)}) async {
+  Future<void> waitForConnection(
+      {Duration timeout = const Duration(seconds: 8)}) async {
     if (isConnected) return;
     final completer = Completer<void>();
     void handler(_) {
       if (!completer.isCompleted) completer.complete();
     }
+
     _socket?.on('connect', handler);
     try {
       await completer.future.timeout(timeout);
@@ -107,11 +126,12 @@ class SocketClient {
   void _scheduleReconnect(String token) {
     if (_reconnectTimer?.isActive ?? false) return;
 
-    final delaySeconds =
-        (_retryCount == 0 ? 1 : (1 << _retryCount)).clamp(1, _maxRetryDelaySeconds);
+    final delaySeconds = (_retryCount == 0 ? 1 : (1 << _retryCount))
+        .clamp(1, _maxRetryDelaySeconds);
     _retryCount++;
 
-    debugPrint('[SocketClient] Reconnecting in ${delaySeconds}s (attempt $_retryCount)');
+    debugPrint(
+        '[SocketClient] Reconnecting in ${delaySeconds}s (attempt $_retryCount)');
 
     _reconnectTimer = Timer(Duration(seconds: delaySeconds), () {
       if (_socket != null && !(_socket!.connected)) {

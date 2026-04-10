@@ -107,6 +107,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
           type: _selectedType.apiValue,
           lat: _currentPosition!.latitude,
           lng: _currentPosition!.longitude,
+          altitude: _currentPosition!.altitude,
           address: _address,
         ).then((_) {
       if (!mounted) return;

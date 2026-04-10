@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/constants/api_constants.dart';
@@ -60,6 +61,15 @@ class AuthRemoteDataSource {
           ?? (e.response?.data as Map?)?['message']
           ?? 'Error al obtener datos del usuario';
       throw Exception(msg);
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await _dio.post(ApiConstants.logoutUrl);
+    } on DioException catch (e) {
+      debugPrint('[AUTH] Error al cerrar sesión en el servidor: $e');
+      // Silenciosamente fallar en remoto para permitir el cierre de sesión local
     }
   }
 }

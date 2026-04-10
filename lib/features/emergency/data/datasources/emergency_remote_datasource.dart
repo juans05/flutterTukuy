@@ -19,6 +19,7 @@ class EmergencyRemoteDataSource {
     required String type,
     required double lat,
     required double lng,
+    double? altitude,
     required String address,
   }) async {
     try {
@@ -28,6 +29,7 @@ class EmergencyRemoteDataSource {
           'type': type,
           'lat': lat,
           'lng': lng,
+          'altitude': altitude,
           'address': address,
         },
       );

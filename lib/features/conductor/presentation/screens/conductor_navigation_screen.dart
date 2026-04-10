@@ -12,9 +12,129 @@ import '../../../../core/socket/socket_client.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/polyline_utils.dart';
 import '../../data/conductor_datasource.dart';
+import '../providers/traffic_priority_provider.dart';
+import '../widgets/traffic_priority_banner.dart';
 
 /// Estados del flujo de navegación del conductor
 enum _NavStep { enRoute, arrived, completing }
+
+/// Widget local para marcador de semáforo con pulso animado
+class _TrafficSignalPulseMarker extends StatefulWidget {
+  final LatLng position;
+  final String signalId;
+
+  const _TrafficSignalPulseMarker({
+    required this.position,
+    required this.signalId,
+  });
+
+  @override
+  State<_TrafficSignalPulseMarker> createState() =>
+      _TrafficSignalPulseMarkerState();
+}
+
+class _TrafficSignalPulseMarkerState extends State<_TrafficSignalPulseMarker>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animController;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _opacityAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..repeat();
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 2.2).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOut),
+    );
+
+    _opacityAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Anillo exterior pulsante (fade out + scale)
+        AnimatedBuilder(
+          animation: _animController,
+          builder: (context, child) {
+            return Transform.scale(
+              scale: _scaleAnimation.value,
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.blue[600]!
+                        .withOpacity(_opacityAnimation.value * 0.6),
+                    width: 2,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        // Anillo intermedio
+        AnimatedBuilder(
+          animation: _animController,
+          builder: (context, child) {
+            return Transform.scale(
+              scale: _scaleAnimation.value * 0.7,
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.blue[400]!
+                        .withOpacity(_opacityAnimation.value * 0.4),
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        // Círculo central azul sólido
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: Colors.blue[700],
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.blue[700]!.withOpacity(0.5),
+                blurRadius: 8,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.traffic,
+            color: Colors.white,
+            size: 20,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class ConductorNavigationScreen extends ConsumerStatefulWidget {
   final String emergencyId;
@@ -205,6 +325,9 @@ class _ConductorNavigationScreenState
     // Decodificar la polilínea de la ruta
     final List<LatLng> routePoints = PolylineUtils.decodePolyline(widget.polyline);
 
+    // Obtener estado de prioridad de tráfico desde Riverpod
+    final priorityState = ref.watch(trafficPriorityProvider);
+
     return Scaffold(
       body: Stack(
         children: [
@@ -269,6 +392,18 @@ class _ConductorNavigationScreenState
                           color: Colors.white, size: 22),
                     ),
                   ),
+                  // Marcadores de semáforos en prioridad (máx 2)
+                  ...priorityState.nextSignals.map((signal) {
+                    return Marker(
+                      point: LatLng(signal.lat, signal.lng),
+                      width: 40,
+                      height: 40,
+                      child: _TrafficSignalPulseMarker(
+                        position: LatLng(signal.lat, signal.lng),
+                        signalId: signal.id,
+                      ),
+                    );
+                  }),
                 ],
               ),
             ],
@@ -332,6 +467,30 @@ class _ConductorNavigationScreenState
               ),
             ),
           ),
+
+          // ── Banner de Prioridad Virtual ──────────────────────────────────
+          if (priorityState.isActive)
+            Positioned(
+              bottom: 250,
+              left: 0,
+              right: 0,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) {
+                  return SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 1),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: FadeTransition(opacity: animation, child: child),
+                  );
+                },
+                child: TrafficPriorityBanner(
+                  key: ValueKey(priorityState.nextSignals.length),
+                  signalCount: priorityState.nextSignals.length,
+                ),
+              ),
+            ),
 
           // ── Panel inferior de acciones ───────────────────────────────────
           Positioned(

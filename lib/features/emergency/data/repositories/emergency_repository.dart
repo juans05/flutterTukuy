@@ -15,12 +15,14 @@ class EmergencyRepository {
     required String type,
     required double lat,
     required double lng,
+    double? altitude,
     required String address,
   }) {
     return _remote.createEmergency(
       type: type,
       lat: lat,
       lng: lng,
+      altitude: altitude,
       address: address,
     );
   }

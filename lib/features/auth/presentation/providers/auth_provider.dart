@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../../../core/socket/socket_client.dart';
+import '../../../../core/services/foreground_task_service.dart';
 
 enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 
@@ -78,7 +80,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    // 1. Detener servicios de tracking (si es conductor)
+    await ForegroundTaskService.stop();
+    SocketClient().disconnect();
+
+    // 2. Limpiar sesión en el servidor y localmente
     await _repository.logout();
+    
+    // 3. Notificar a la UI
     state = AuthState.unauthenticated();
   }
 }

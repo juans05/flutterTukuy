@@ -3,6 +3,7 @@ class ApiConstants {
   static const String loginUrl = '/auth/login';
   static const String registerUrl = '/auth/register';
   static const String meUrl = '/auth/me';
+  static const String logoutUrl = '/auth/logout';
   static const String emergenciesUrl = '/emergencies';
   
   // Timeout settings

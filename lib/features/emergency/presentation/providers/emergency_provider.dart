@@ -38,6 +38,7 @@ class EmergencyRequestNotifier extends StateNotifier<EmergencyRequestState> {
     required String type,
     required double lat,
     required double lng,
+    double? altitude,
     required String address,
   }) async {
     state = state.copyWith(status: EmergencyRequestStatus.loading);
@@ -46,6 +47,7 @@ class EmergencyRequestNotifier extends StateNotifier<EmergencyRequestState> {
         type: type,
         lat: lat,
         lng: lng,
+        altitude: altitude,
         address: address,
       );
       state = state.copyWith(

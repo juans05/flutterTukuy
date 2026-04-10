@@ -24,6 +24,13 @@ class _ConductorTaskHandler extends TaskHandler {
     debugPrint('[FGService] Iniciando...');
     const storage = FlutterSecureStorage();
     final token = await storage.read(key: 'jwt_token');
+    
+    // Diagnóstico en Isolate
+    if (token != null) {
+      final tokenPreview = token.length > 10 ? '${token.substring(0, 10)}...' : token;
+      debugPrint('[FGService] Token leido del storage en Isolate: L=${token.length}, Preview=$tokenPreview');
+    }
+
     if (token == null || token.isEmpty) {
       debugPrint('[FGService] Sin token — abortando');
       return;
@@ -70,16 +77,27 @@ class _ConductorTaskHandler extends TaskHandler {
     _locationSub = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.best,
-        distanceFilter: 3,
+        distanceFilter: 3, // Se activa cada vez que te mueves 3 metros
       ),
-    ).listen((pos) {
-      SocketClient().emit(SocketEvents.updateLocation, {
-        'lat': pos.latitude,
-        'lng': pos.longitude,
-        'speed': pos.speed,
-        'heading': pos.heading,
-      });
-    });
+    ).listen(
+      (pos) {
+        // Registro en tiempo real para verificar envío
+        debugPrint('[FGService] Ubicación: ${pos.latitude}, ${pos.longitude}, Alt: ${pos.altitude}m (Vel: ${pos.speed} m/s)');
+        
+        // El método utilizado es Socket.io (tiempo real)
+        SocketClient().emit(SocketEvents.updateLocation, {
+          'lat': pos.latitude,
+          'lng': pos.longitude,
+          'altitude': pos.altitude,
+          'speed': pos.speed,
+          'heading': pos.heading,
+        });
+      },
+      onError: (e) {
+        debugPrint('[FGService] Error en flujo GPS: $e');
+      },
+      cancelOnError: false,
+    );
   }
 }
 

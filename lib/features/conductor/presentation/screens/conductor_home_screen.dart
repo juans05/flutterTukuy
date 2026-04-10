@@ -3,6 +3,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/foreground_task_service.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -30,8 +31,27 @@ class _ConductorHomeScreenState extends ConsumerState<ConductorHomeScreen> {
   void initState() {
     super.initState();
     _loadData();
+    _requestInitialPermissions(); // Solicitar permisos desde el inicio de sesión
     // Escuchar emergencias que llegan desde el foreground service (background)
     ForegroundTaskService.onEmergency(_onNewEmergency);
+  }
+
+  Future<void> _requestInitialPermissions() async {
+    LocationPermission permission = await Geolocator.checkPermission();
+    
+    // 1. Pedir permiso básico (foreground)
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    
+    // 2. Pedir permiso "Siempre" (background) si el básico fue aceptado
+    // Nota: En Android 11+, esto puede abrir los ajustes del sistema.
+    if (permission == LocationPermission.whileInUse) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    // 3. Pedir notificación (Android 13+)
+    await FlutterForegroundTask.requestNotificationPermission();
   }
 
   @override
@@ -159,6 +179,31 @@ class _ConductorHomeScreenState extends ConsumerState<ConductorHomeScreen> {
             IconButton(
               icon: const Icon(Icons.history),
               onPressed: () => context.push('/history'),
+            ),
+            IconButton(
+              icon: const Icon(Icons.logout, color: Colors.red),
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Cerrar Sesión'),
+                    content: const Text('¿Estás seguro de que deseas salir? El rastreo GPS se detendrá totalmente.'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          ref.read(authProvider.notifier).logout();
+                        },
+                        child: const Text('Salir', style: TextStyle(color: Colors.red)),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ],
         ),

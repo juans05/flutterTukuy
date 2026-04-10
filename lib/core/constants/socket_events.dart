@@ -10,6 +10,7 @@ class SocketEvents {
   static const statusChange = 'status_change';
   static const noAmbulance = 'no_ambulance_available';
   static const newEmergency = 'new_emergency';
+  static const trafficPriorityActive = 'traffic_priority_active';
 
   // Estados del conductor
   static const statusArrived = 'arrived';
