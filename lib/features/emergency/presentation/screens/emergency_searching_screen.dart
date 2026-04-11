@@ -54,6 +54,11 @@ class _EmergencySearchingScreenState
     final socket = SocketClient();
     socket.connect(token);
 
+    // Esperar conexión confirmada antes de unirse a la sala,
+    // evitando que el evento se descarte si el handshake aún no terminó.
+    await socket.waitForConnection();
+    if (!mounted) return;
+
     // Unirse a la sala de esta emergencia
     socket.emit(SocketEvents.joinEmergency, {'emergencyId': widget.emergencyId});
 

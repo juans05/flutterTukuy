@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/ambu_button.dart';
@@ -32,6 +33,7 @@ class EmergencyScreen extends ConsumerStatefulWidget {
 }
 
 class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
+  final MapController _mapController = MapController();
   EmergencyType _selectedType = EmergencyType.critical;
   Position? _currentPosition;
   bool _loadingLocation = true;
@@ -40,7 +42,24 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
   @override
   void initState() {
     super.initState();
+    _checkSession();
     _loadLocation();
+  }
+
+  Future<void> _checkSession() async {
+    const storage = FlutterSecureStorage();
+    final token = await storage.read(key: 'jwt_token');
+    if (token == null || token.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesión expirada o no iniciada. Por favor, ingresa de nuevo.'),
+            backgroundColor: Colors.orange,
+            duration: Duration(seconds: 5),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _loadLocation() async {
@@ -77,12 +96,18 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
       final pos = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
+      
+      if (!mounted) return;
+
       setState(() {
         _currentPosition = pos;
         _loadingLocation = false;
         _address =
             'Lat: ${pos.latitude.toStringAsFixed(5)}, Lng: ${pos.longitude.toStringAsFixed(5)}';
       });
+
+      // MOVER EL MAPA: Salta de Alfonso Ugarte a tu ubicación real
+      _mapController.move(LatLng(pos.latitude, pos.longitude), 15.0);
     } catch (e) {
       setState(() {
         _loadingLocation = false;
@@ -154,13 +179,16 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> {
           SizedBox(
             height: 200,
             child: FlutterMap(
+              mapController: _mapController,
               options: MapOptions(
                 initialCenter: mapCenter,
                 initialZoom: 15.0,
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+                  subdomains: const ['a', 'b', 'c', 'd'],
+                  userAgentPackageName: 'pe.ambugo.mobile',
                 ),
                 MarkerLayer(
                   markers: [

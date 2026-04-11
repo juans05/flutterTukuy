@@ -12,6 +12,7 @@ import '../../../../core/socket/socket_client.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/polyline_utils.dart';
 import '../../data/conductor_datasource.dart';
+import '../../../../core/services/foreground_task_service.dart';
 import '../providers/traffic_priority_provider.dart';
 import '../widgets/traffic_priority_banner.dart';
 
@@ -173,12 +174,28 @@ class _ConductorNavigationScreenState
   void initState() {
     super.initState();
     _startGpsStream();
+    _joinEmergencyRoom();
+    // Activar ID de emergencia en el servicio de segundo plano
+    ForegroundTaskService.updateEmergency(widget.emergencyId);
+  }
+
+  /// Espera a que el socket esté conectado antes de unirse a la sala,
+  /// evitando que el evento se descarte en silencio si la conexión aún no está lista.
+  Future<void> _joinEmergencyRoom() async {
+    await SocketClient().waitForConnection();
+    if (!mounted) return;
+    SocketClient().emit(SocketEvents.joinEmergency, {
+      'emergencyId': widget.emergencyId,
+    });
   }
 
   @override
   void dispose() {
     _gpsTimer?.cancel();
-    // Al salir, ya no emitimos ubicación para esta emergencia
+    // Salir de la sala de la emergencia
+    SocketClient().emit(SocketEvents.leaveEmergency, {
+      'emergencyId': widget.emergencyId,
+    });
     super.dispose();
   }
 
@@ -340,8 +357,9 @@ class _ConductorNavigationScreenState
             ),
             children: [
               TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.ambugo.app',
+                urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+                subdomains: const ['a', 'b', 'c', 'd'],
+                userAgentPackageName: 'pe.ambugo.mobile',
               ),
               // Línea de ruta real calculada por Google Maps / IA
               PolylineLayer(

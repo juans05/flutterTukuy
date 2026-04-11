@@ -17,6 +17,7 @@ void startCallback() {
 // ── Handler que corre en el isolate del foreground service ───────────────────
 class _ConductorTaskHandler extends TaskHandler {
   StreamSubscription<Position>? _locationSub;
+  String? _currentEmergencyId;
   SendPort? _sendPort;
 
   @override
@@ -24,6 +25,9 @@ class _ConductorTaskHandler extends TaskHandler {
     debugPrint('[FGService] Iniciando...');
     const storage = FlutterSecureStorage();
     final token = await storage.read(key: 'jwt_token');
+    
+    // Recuperar ID de emergencia persistido (opcional)
+    _currentEmergencyId = await storage.read(key: 'active_emergency_id');
     
     // Diagnóstico en Isolate
     if (token != null) {
@@ -53,7 +57,12 @@ class _ConductorTaskHandler extends TaskHandler {
 
   @override
   void onReceiveData(Object data) {
-    // El main isolate puede enviar comandos aquí si fuera necesario
+    if (data is Map && data['type'] == 'update_emergency') {
+      _currentEmergencyId = data['emergencyId'] as String?;
+      debugPrint('[FGService] EmergencyID actualizado: $_currentEmergencyId');
+      // Reiniciar GPS para forzar emisión inmediata con el nuevo ID si es necesario
+      _startGps();
+    }
   }
 
   @override
@@ -91,6 +100,7 @@ class _ConductorTaskHandler extends TaskHandler {
           'altitude': pos.altitude,
           'speed': pos.speed,
           'heading': pos.heading,
+          'emergencyId': _currentEmergencyId,
         });
       },
       onError: (e) {
@@ -136,6 +146,20 @@ class ForegroundTaskService {
       notificationIcon: null,
       callback: startCallback,
     );
+  }
+
+  /// Actualiza dinámicamente el ID de la emergencia activa en el servicio de segundo plano.
+  static Future<void> updateEmergency(String? emergencyId) async {
+    if (await isRunning) {
+      FlutterForegroundTask.sendDataToTask({
+        'type': 'update_emergency',
+        'emergencyId': emergencyId,
+      });
+      
+      // Persistir para que sobreviva a reinicios del isolate
+      const storage = FlutterSecureStorage();
+      await storage.write(key: 'active_emergency_id', value: emergencyId);
+    }
   }
 
   static Future<void> stop() async {
